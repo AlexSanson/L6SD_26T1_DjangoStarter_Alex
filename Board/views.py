@@ -1,7 +1,12 @@
 from django.shortcuts import render
-from django.http import HttpResponse
 
 
 def index(request):
-    return HttpResponse("Board page")
+    return render(request, "Board/index.html")
+
+def about(request):
+    return render(request, "Board/about.html")
+
+def board(request):
+    return render(request, "Board/board.html")
 # Create your views here.
