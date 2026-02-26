@@ -2,5 +2,31 @@
 
 {% block content %}
   <h1>Board</h1>
-  <p>This is the board page.</p>
+  {% if titles %}
+    {% for title in titles %}
+      <section>
+        <h2>{{ title.question_text }}</h2>
+        <p>Published: {{ title.pub_date }}</p>
+
+        {% if title.description_set.all %}
+          <ul>
+            {% for description in title.description_set.all %}
+              <li>
+                {{ description.choice_text }} — Votes: {{ description.votes }}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="description_id" value="{{ description.id }}">
+                  <button type="submit">Vote</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>No descriptions available.</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  {% else %}
+    <p>No board items yet.</p>
+  {% endif %}
 {% endblock %}
