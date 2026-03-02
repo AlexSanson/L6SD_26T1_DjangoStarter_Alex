@@ -2,17 +2,38 @@
 
 {% block content %}
   <h1>Board</h1>
-  {% if titles %}
-    {% for title in titles %}
-      <section>
-        <h2>{{ title.question_text }}</h2>
-        <p>Published: {{ title.pub_date }}</p>
 
-        {% if title.description_set.all %}
+  <section>
+    <h2>Add a board item</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div>
+        <label for="title_text">Title</label>
+        <br>
+        <input id="title_text" name="title_text" type="text" maxlength="200" required>
+      </div>
+      <br>
+      <div>
+        <label for="description_text">Description</label>
+        <br>
+        <textarea id="description_text" name="description_text" maxlength="200" required></textarea>
+      </div>
+      <button type="submit">Save</button>
+    </form>
+  </section>
+  <br><hr>
+
+  {% if posts %}
+    {% for post in posts %}
+      <section>
+        <h2>{{ post.question_text }}</h2>
+        <p>Published: {{ post.pub_date }}</p>
+
+        {% if post.description_set.all %}
           <ul>
-            {% for description in title.description_set.all %}
+            {% for description in post.description_set.all %}
               <li>
-                {{ description.choice_text }} — Votes: {{ description.votes }}
+                {{ description.choice_text }} — Likes: {{ description.likes }}
                 <form method="post">
                   {% csrf_token %}
                   <input type="hidden" name="description_id" value="{{ description.id }}">
