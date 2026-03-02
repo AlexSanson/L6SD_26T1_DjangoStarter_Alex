@@ -1,5 +1,4 @@
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 
 from .models import Description, Post
 
@@ -16,8 +15,8 @@ def board(request):
         description_text = request.POST.get("description_text", "").strip()
 
         if title_text and description_text:
-            post = Post.objects.create(question_text=title_text, pub_date=timezone.now())
-            Description.objects.create(post=post, choice_text=description_text)
+            post = Post.objects.create(title=title_text)
+            Description.objects.create(post=post, description_text=description_text)
             return redirect("board")
 
         description_id = request.POST.get("description_id")
@@ -29,4 +28,9 @@ def board(request):
 
     posts = Post.objects.prefetch_related("description_set").order_by("-pub_date")
     return render(request, "Board/board.html", {"posts": posts})
-# Create your views here.
+
+def login(request):
+    return render(request, "Board/login.html")
+
+def signup(request):
+    return render(request, "Board/signup.html")

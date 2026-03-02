@@ -16,6 +16,8 @@
         <a href="{% url 'about' %}" class="{% if request.path == '/about/' %}active{% endif %}">About</a>
         <a href="{% url 'board' %}" class="{% if request.path == '/board/' %}active{% endif %}">Board</a>
         <a href="{% url 'admin:index' %}" class="{% if request.path == '/admin/' %}active{% endif %}">Admin</a>
+        <a href="{% url 'login' %}" class="{% if request.path == '/login/' %}active{% endif %}">Login</a>
+        <a href="{% url 'signup' %}" class="{% if request.path == '/signup/' %}active{% endif %}">Sign Up</a>
       </nav>
     </div>
   </header>

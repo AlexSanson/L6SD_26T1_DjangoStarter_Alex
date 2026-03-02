@@ -26,14 +26,14 @@
   {% if posts %}
     {% for post in posts %}
       <section>
-        <h2>{{ post.question_text }}</h2>
+        <h2>{{ post.title }}</h2>
         <p>Published: {{ post.pub_date }}</p>
 
         {% if post.description_set.all %}
           <ul>
             {% for description in post.description_set.all %}
               <li>
-                {{ description.choice_text }} — Likes: {{ description.likes }}
+                {{ description.description_text }} — Likes: {{ description.likes }}
                 <form method="post">
                   {% csrf_token %}
                   <input type="hidden" name="description_id" value="{{ description.id }}">
