@@ -3,4 +3,32 @@
 {% block content %}
   <h1>Sign Up</h1>
   <p>Please fill out the form below to create an account.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div>
+      <label for="id_username">Username</label>
+      <br>
+      {{ form.username }}
+      {{ form.username.errors }}
+    </div>
+    <br>
+    <div>
+      <label for="id_password1">Password</label>
+      <br>
+      {{ form.password1 }}
+      {{ form.password1.errors }}
+    </div>
+    <br>
+    <div>
+      <label for="id_password2">Confirm password</label>
+      <br>
+      {{ form.password2 }}
+      {{ form.password2.errors }}
+    </div>
+    <br>
+    <button type="submit">Create account</button>
+  </form>
 {% endblock %}

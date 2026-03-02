@@ -3,4 +3,25 @@
 {% block content %}
   <h1>Login</h1>
   <p>Please enter your credentials to log in.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div>
+      <label for="id_username">Username</label>
+      <br>
+      {{ form.username }}
+      {{ form.username.errors }}
+    </div>
+    <br>
+    <div>
+      <label for="id_password">Password</label>
+      <br>
+      {{ form.password }}
+      {{ form.password.errors }}
+    </div>
+    <br>
+    <button type="submit">Login</button>
+  </form>
 {% endblock %}

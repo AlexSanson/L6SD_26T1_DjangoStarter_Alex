@@ -37,7 +37,7 @@
                 <form method="post">
                   {% csrf_token %}
                   <input type="hidden" name="description_id" value="{{ description.id }}">
-                  <button type="submit">Vote</button>
+                  <button type="submit">Like</button>
                 </form>
               </li>
             {% endfor %}
