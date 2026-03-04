@@ -1,27 +1,33 @@
 {% extends "Board/base.html" %}
 
 {% block content %}
-  <h1>Login</h1>
-  <p>Please enter your credentials to log in.</p>
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-2">Login</h1>
+          <p class="text-secondary">Please enter your credentials to log in.</p>
 
-  <form method="post">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
+          <form method="post" class="d-grid gap-3">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
 
-    <div>
-      <label for="id_username">Username</label>
-      <br>
-      {{ form.username }}
-      {{ form.username.errors }}
+            <div>
+              <label for="id_username" class="form-label">Username</label>
+              <input id="id_username" name="username" type="text" class="form-control" value="{{ form.username.value|default:'' }}" required>
+              {{ form.username.errors }}
+            </div>
+
+            <div>
+              <label for="id_password" class="form-label">Password</label>
+              <input id="id_password" name="password" type="password" class="form-control" required>
+              {{ form.password.errors }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Login</button>
+          </form>
+        </div>
+      </div>
     </div>
-    <br>
-    <div>
-      <label for="id_password">Password</label>
-      <br>
-      {{ form.password }}
-      {{ form.password.errors }}
-    </div>
-    <br>
-    <button type="submit">Login</button>
-  </form>
+  </div>
 {% endblock %}

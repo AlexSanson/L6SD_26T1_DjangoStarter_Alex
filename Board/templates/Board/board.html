@@ -1,53 +1,119 @@
 {% extends "Board/base.html" %}
 
 {% block content %}
-  <h1>Board</h1>
-
-  <section>
-    <h2>Add a board item</h2>
-    <form method="post">
-      {% csrf_token %}
-      <div>
-        <label for="title_text">Title</label>
-        <br>
-        <input id="title_text" name="title_text" type="text" maxlength="200" required>
-      </div>
-      <br>
-      <div>
-        <label for="description_text">Description</label>
-        <br>
-        <textarea id="description_text" name="description_text" maxlength="200" required></textarea>
-      </div>
-      <button type="submit">Save</button>
-    </form>
+  <section class="mb-4">
+    <h1 class="h2 mb-1">Community Noticeboard</h1>
+    <p class="text-secondary mb-0">Share short updates and like the posts you find useful.</p>
   </section>
-  <br><hr>
+
+  <section class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h2 class="h5 card-title">Add a notice</h2>
+      <form method="post" class="row g-3">
+      {% csrf_token %}
+        <div class="col-12">
+          <label for="title_text" class="form-label">Title</label>
+          <input id="title_text" name="title_text" type="text" class="form-control" maxlength="200" required>
+        </div>
+
+        <div class="col-12">
+          <label for="description_text" class="form-label">Description</label>
+          <textarea id="description_text" name="description_text" class="form-control" rows="4" maxlength="1000" required></textarea>
+        </div>
+
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">Post notice</button>
+        </div>
+      </form>
+    </div>
+  </section>
 
   {% if posts %}
-    {% for post in posts %}
-      <section>
-        <h2>{{ post.title }}</h2>
-        <p>Published: {{ post.pub_date }}</p>
+    <section class="row g-3">
+      {% for post in posts %}
+        <article class="col-12 col-md-6 col-xl-4">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+              <h2 class="h5 card-title mb-1">{{ post.title }}</h2>
+              <p class="text-secondary small">Published {{ post.pub_date|date:"M d, Y · H:i" }}</p>
 
-        {% if post.description_set.all %}
-          <ul>
-            {% for description in post.description_set.all %}
-              <li>
-                {{ description.description_text }} — Likes: {{ description.likes }}
-                <form method="post">
-                  {% csrf_token %}
-                  <input type="hidden" name="description_id" value="{{ description.id }}">
-                  <button type="submit">Like</button>
-                </form>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p>No descriptions available.</p>
-        {% endif %}
-      </section>
-    {% endfor %}
+              {% if post.description_set.all %}
+                <ul class="list-unstyled d-grid gap-3 mb-0">
+                  {% for description in post.description_set.all %}
+                    <li class="border rounded p-3 bg-body-tertiary">
+                      {% if description.description_text|length > 200 %}
+                        <p class="mb-2">{{ description.description_text|truncatechars:200 }}</p>
+                        <a class="btn btn-link p-0 mb-2" href="{% url 'description_detail' description.id %}">Show More</a>
+                      {% else %}
+                        <p class="mb-2">{{ description.description_text }}</p>
+                      {% endif %}
+                      <div class="d-flex align-items-center justify-content-between gap-2">
+                        <span class="text-secondary small" id="likes-{{ description.id }}">{{ description.likes }} likes</span>
+                        <form method="post" class="like-form" data-description-id="{{ description.id }}">
+                          {% csrf_token %}
+                          <input type="hidden" name="description_id" value="{{ description.id }}">
+                          <button type="submit" class="btn btn-sm {% if description.id in liked_description_ids %}btn-success{% else %}btn-outline-primary{% endif %}">
+                            {% if description.id in liked_description_ids %}Liked{% else %}Like{% endif %}
+                          </button>
+                        </form>
+                      </div>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="text-secondary mb-0">No descriptions available.</p>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
   {% else %}
-    <p>No board items yet.</p>
+    <div class="alert alert-secondary mb-0">No board items yet.</div>
   {% endif %}
+
+  <script>
+    document.querySelectorAll(".like-form").forEach((form) => {
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const button = form.querySelector("button");
+        button.disabled = true;
+
+        const descriptionId = form.dataset.descriptionId;
+        const likesLabel = document.getElementById(`likes-${descriptionId}`);
+
+        try {
+          const response = await fetch("", {
+            method: "POST",
+            headers: {
+              "X-Requested-With": "XMLHttpRequest"
+            },
+            body: new FormData(form)
+          });
+
+          if (!response.ok) {
+            return;
+          }
+
+          const data = await response.json();
+          if (typeof data.likes === "number" && likesLabel) {
+            likesLabel.textContent = `${data.likes} likes`;
+          }
+
+          if (typeof data.liked === "boolean") {
+            button.textContent = data.liked ? "Liked" : "Like";
+            button.classList.toggle("btn-success", data.liked);
+            button.classList.toggle("btn-outline-primary", !data.liked);
+          }
+        } catch (error) {
+          console.error("Like request failed", error);
+        } finally {
+          if (button) {
+            button.disabled = false;
+          }
+        }
+      });
+    });
+  </script>
 {% endblock %}

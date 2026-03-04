@@ -1,0 +1,15 @@
+{% extends "Board/base.html" %}
+
+{% block content %}
+  <section>
+    <a class="btn btn-link px-0 mb-2" href="{% url 'board' %}">← Back to board</a>
+
+    <article class="card shadow-sm min-vh-100">
+      <div class="card-body">
+        <h1 class="h3">{{ post.title }}</h1>
+        <p class="text-secondary small">Published {{ post.pub_date|date:"M d, Y · H:i" }}</p>
+        <p class="post-full-text mb-0">{{ description.description_text|linebreaksbr }}</p>
+      </div>
+    </article>
+  </section>
+{% endblock %}

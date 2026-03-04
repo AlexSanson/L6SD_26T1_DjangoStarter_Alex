@@ -4,7 +4,17 @@ from .models import Description, Post
 
 
 class PostAdminForm(forms.ModelForm):
-    description_text = forms.CharField(max_length=200, required=True)
+    description_text = forms.CharField(
+        max_length=1000,
+        required=True,
+        widget=forms.Textarea(
+            attrs={
+                "rows": 12,
+                "cols": 120,
+                "style": "width: 100%; max-width: 100%;",
+            }
+        ),
+    )
 
     class Meta:
         model = Post
